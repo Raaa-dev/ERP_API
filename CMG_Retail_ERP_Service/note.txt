@@ -1,0 +1,2 @@
+Scaffold-DbContext "Host=172.17.6.156;Database=aosot_uat_a1;Username=erpuat;Password=erp@uat2025" Npgsql.EntityFrameworkCore.PostgreSQL -OutputDir Models -Force -Context RetailErpContext -NoOnConfiguring
+

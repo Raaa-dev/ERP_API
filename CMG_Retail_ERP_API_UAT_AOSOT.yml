@@ -1,0 +1,120 @@
+trigger:
+  branches:
+    include:
+      - uat
+
+pool:
+  name: "UAT-Deployment-Pool"
+  demands:
+    - Agent.Name -equals cmg-rms-dev01
+
+variables:
+- name: SSH_USER
+  value: wvrcoreadm
+- name: SSH_HOST
+  value: 172.17.6.156
+- name: buildConfiguration
+  value: "Release"
+- name: BUILD_PATH
+  value: "$(Build.ArtifactStagingDirectory)/publish/CMG_Retail_ERP_API.API"
+
+stages:
+- stage: BuildAndDeploy
+  displayName: "Build and Deploy"
+  jobs:
+  - job: BuildAndDeploy
+    displayName: "Build and Deploy API"
+    steps:
+
+    - checkout: self
+
+    # ---------- SDK ----------
+    - task: UseDotNet@2
+      displayName: "Install .NET SDK 8.0"
+      inputs:
+        packageType: sdk
+        version: 8.0.x
+
+    # ---------- DEBUG (CRITICAL) ----------
+    - task: Bash@3
+      displayName: "DEBUG: list solution & projects"
+      inputs:
+        targetType: inline
+        script: |
+          echo "==== Repository structure ===="
+          find . -maxdepth 4 -type f \( -name "*.sln" -o -name "*.csproj" \)
+
+    # ---------- RESTORE ----------
+    - task: DotNetCoreCLI@2
+      displayName: "Restore NuGet packages"
+      inputs:
+        command: restore
+        projects: "**/*.sln"
+
+    # ---------- BUILD ----------
+    - task: DotNetCoreCLI@2
+      displayName: "Build solution"
+      inputs:
+        command: build
+        projects: "**/*.sln"
+        arguments: "--configuration $(buildConfiguration) --no-restore"
+
+    # ---------- PUBLISH (WEB ONLY) ----------
+    - task: DotNetCoreCLI@2
+      displayName: "Publish API"
+      inputs:
+        command: publish
+        publishWebProjects: true
+        arguments: "--configuration $(buildConfiguration) --output $(BUILD_PATH) --no-build --no-restore"
+        zipAfterPublish: false
+
+    # ---------- DEPLOY ----------
+    - task: Bash@3
+      displayName: "Deploy API to UAT Server"
+      inputs:
+        targetType: inline
+        script: |
+          set -e
+
+          if [ -z "$SSH_PASS" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_HOST" ]; then
+            echo "##vso[task.logissue type=error]Missing SSH credentials"
+            exit 1
+          fi
+
+          if ! command -v sshpass &> /dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y sshpass
+          fi
+
+          DEPLOY_DIR="/var/www/CICD/RetailErp/AosotApi"
+          SERVICE_NAME="aosotapi.service"
+
+          echo "Finding published DLL..."
+          APP_DLL=$(find "$BUILD_PATH" -maxdepth 2 -name "*.dll" | head -n 1)
+
+          if [ -z "$APP_DLL" ]; then
+            echo "##vso[task.logissue type=error]No DLL found in $BUILD_PATH"
+            find "$BUILD_PATH" -maxdepth 3 -type f
+            exit 1
+          fi
+
+          echo "Using DLL: $APP_DLL"
+
+
+          echo "Preparing remote directory (clean deploy)..."
+          sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST << EOF
+            echo "$SSH_PASS" | sudo -S mkdir -p "$DEPLOY_DIR"
+            echo "$SSH_PASS" | sudo -S rm -rf "$DEPLOY_DIR"/*
+            echo "$SSH_PASS" | sudo -S chmod 755 "$DEPLOY_DIR"
+          EOF
+
+          echo "Copying new build artifacts..."
+          sshpass -p "$SSH_PASS" scp -o StrictHostKeyChecking=no -r \
+            "$BUILD_PATH"/* "$SSH_USER@$SSH_HOST:$DEPLOY_DIR/"
+
+          echo "Restarting service..."
+          sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST << EOF
+            echo "$SSH_PASS" | sudo -S systemctl restart $SERVICE_NAME
+            echo "$SSH_PASS" | sudo -S systemctl status $SERVICE_NAME --no-pager
+          EOF
+

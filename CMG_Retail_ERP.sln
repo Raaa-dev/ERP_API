@@ -1,0 +1,30 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35806.99
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CMG_Retail_ERP_API", "CMG_Retail_ERP_API\CMG_Retail_ERP_API.csproj", "{7B502C75-69AE-4EEC-B304-E5DD7F04F32D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CMG_Retail_ERP_Service", "CMG_Retail_ERP_Service\CMG_Retail_ERP_Service.csproj", "{1745B267-392F-481E-B9DF-14B7DF55FD87}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7B502C75-69AE-4EEC-B304-E5DD7F04F32D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7B502C75-69AE-4EEC-B304-E5DD7F04F32D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7B502C75-69AE-4EEC-B304-E5DD7F04F32D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7B502C75-69AE-4EEC-B304-E5DD7F04F32D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1745B267-392F-481E-B9DF-14B7DF55FD87}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1745B267-392F-481E-B9DF-14B7DF55FD87}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1745B267-392F-481E-B9DF-14B7DF55FD87}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1745B267-392F-481E-B9DF-14B7DF55FD87}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {17636442-7AA3-4E29-AC73-C90347353489}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,30 @@
+﻿------------------------------START AUTO GENERATE SEQ CODE Generate your 5-digit running code (00001, 00002, 00003...) directly in PostgreSQL, without using .NET code.
+
+
+✔️ Step 1 — Create a sequence
+CREATE SEQUENCE uom_code_seq START 1;
+
+✔️ Step 2 — Use sequence + LPAD to auto-generate “00001”
+
+You can create a BEFORE INSERT TRIGGER:
+
+✔️ Step 3 — Create function to generate code
+CREATE OR REPLACE FUNCTION generate_uom_code()
+RETURNS trigger AS $$
+BEGIN
+    IF NEW.uom_code IS NULL OR NEW.uom_code = '' THEN
+        NEW.uom_code := LPAD(nextval('uom_code_seq')::text, 5, '0');
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+✔️ Step 4 — Add trigger to UOM table
+CREATE TRIGGER trg_generate_uom_code
+BEFORE INSERT ON uom_master
+FOR EACH ROW
+EXECUTE FUNCTION generate_uom_code();
+
+
+------------------------------END AUTO GENERATE SEQ CODE Generate your 5-digit running code (00001, 00002, 00003...)
